@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Hermes Sales Agent — Setup Workbook | Plinko Solutions</title>
+<meta name="description" content="A free field guide for builders shipping their first Hermes drafting skill. Brain files, ingestion, validation, and the discipline that keeps it from blowing up." />
+<style>
+  :root {
+    --ink: #0F172A;
+    --muted: #475569;
+    --line: #E2E8F0;
+    --subtle-bg: #F8FAFC;
+    --paper: #FFFFFF;
+    --accent: #FF6B35;
+    --accent-dark: #C84A18;
+    --accent-soft: #FFE7DC;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--subtle-bg);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* topbar */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: saturate(1.2) blur(6px);
+  }
+  .topbar .brand { font-weight: 700; font-size: 13px; letter-spacing: 0.06em; color: var(--accent); text-transform: uppercase; }
+  .topbar .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: var(--ink); }
+  .btn.primary { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+  .btn.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .btn.ghost { background: transparent; }
+  .btn.danger { color: var(--accent-dark); }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* cover */
+  .cover {
+    background: var(--paper);
+    margin-top: 24px;
+    padding: 80px 56px 64px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    border-left: 6px solid var(--accent);
+    position: relative;
+  }
+  .cover .eyebrow { color: var(--accent); font-weight: 700; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 14px; }
+  .cover h1 { font-size: 56px; font-weight: 800; line-height: 1.05; margin: 0 0 16px; letter-spacing: -0.02em; }
+  .cover .lede { font-size: 19px; color: var(--muted); line-height: 1.5; margin: 0 0 36px; max-width: 580px; }
+  .cover .rule { width: 80px; height: 3px; background: var(--accent); border-radius: 2px; margin: 0 0 18px; }
+  .cover .meta { color: var(--muted); font-size: 14px; line-height: 1.7; }
+  .cover .meta strong { color: var(--ink); }
+  .cover .free-pill { position: absolute; top: 24px; right: 28px; background: var(--accent-soft); color: var(--accent-dark); padding: 5px 12px; border-radius: 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  /* sections */
+  section.card { background: var(--paper); margin-top: 28px; padding: 48px 56px; border-radius: 12px; box-shadow: var(--shadow); }
+  section.card .eyebrow { color: var(--accent); font-weight: 700; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; }
+  section.card h2 { font-size: 34px; font-weight: 800; line-height: 1.15; margin: 0 0 14px; letter-spacing: -0.015em; }
+  section.card .divider { height: 1px; background: var(--line); margin: 6px 0 24px; }
+  section.card h3 { font-size: 17px; font-weight: 700; margin: 28px 0 10px; letter-spacing: 0.04em; text-transform: uppercase; }
+  section.card h3.accent { color: var(--accent-dark); font-size: 13px; }
+  section.card p { margin: 0 0 14px; }
+  .lead { font-size: 17px; color: var(--ink); }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; color: var(--muted); }
+
+  /* bullet list */
+  ul.dots { list-style: none; padding: 0; margin: 0 0 14px; }
+  ul.dots li { position: relative; padding-left: 22px; margin-bottom: 8px; }
+  ul.dots li::before { content: "•"; color: var(--accent); font-weight: 700; position: absolute; left: 6px; top: -2px; font-size: 18px; }
+
+  /* callout */
+  .callout { background: var(--subtle-bg); border-left: 3px solid var(--accent); padding: 18px 22px; margin: 22px 0; font-weight: 600; font-size: 17px; line-height: 1.5; }
+  .callout.regular { font-weight: 400; font-size: 15px; }
+  .callout.danger { border-left-color: var(--accent-dark); background: #fef2f2; }
+
+  /* stack/criteria table */
+  table.criteria { width: 100%; border-collapse: collapse; margin: 8px 0 6px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  table.criteria td { padding: 12px 16px; font-size: 15px; vertical-align: top; }
+  table.criteria tr:nth-child(odd) td { background: var(--subtle-bg); }
+  table.criteria td.label { width: 200px; font-weight: 700; }
+  table.criteria tr.highlight td { background: var(--accent-soft) !important; box-shadow: inset 3px 0 0 var(--accent); }
+  table.criteria tr.highlight td.label { color: var(--accent-dark); }
+
+  /* worksheet */
+  .audit-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0 12px; }
+  .audit-meta { font-size: 13px; color: var(--muted); }
+  .audit-meta strong { color: var(--ink); }
+  .audit-meta .star-count { color: var(--accent); font-weight: 700; }
+  table.audit { width: 100%; border-collapse: collapse; font-size: 13.5px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  table.audit thead th { background: var(--ink); color: white; padding: 10px 8px; font-size: 11.5px; text-align: left; letter-spacing: 0.04em; font-weight: 600; }
+  table.audit thead th.center { text-align: center; }
+  table.audit tbody td { padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: middle; }
+  table.audit tbody tr:nth-child(even) td { background: var(--subtle-bg); }
+  table.audit tbody tr.used td { background: var(--accent-soft) !important; }
+  table.audit tbody tr.used td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+  table.audit input[type="text"] { width: 100%; border: none; background: transparent; padding: 5px 4px; font-family: inherit; font-size: 13.5px; color: var(--ink); outline: none; border-bottom: 1px dashed transparent; }
+  table.audit input[type="text"]:focus { border-bottom-color: var(--accent); }
+  table.audit select { border: none; background: transparent; padding: 5px 4px; font-family: inherit; font-size: 13.5px; color: var(--ink); outline: none; cursor: pointer; }
+  table.audit td.center { text-align: center; }
+  table.audit td.idx { color: var(--muted); width: 28px; font-weight: 600; }
+  table.audit td.action { width: 32px; text-align: center; }
+  .row-remove { border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px 8px; border-radius: 4px; }
+  .row-remove:hover { background: var(--line); color: var(--accent-dark); }
+
+  /* checkbox */
+  .cbox {
+    appearance: none; -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--ink); border-radius: 3px;
+    background: white; cursor: pointer; position: relative;
+    vertical-align: middle; margin: 0; transition: all 0.12s ease;
+  }
+  .cbox:hover { border-color: var(--accent); }
+  .cbox:checked { background: var(--accent); border-color: var(--accent); }
+  .cbox:checked::after {
+    content: ""; position: absolute;
+    left: 5px; top: 1px; width: 5px; height: 10px;
+    border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  .check-row { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; }
+  .check-row .cbox { margin-top: 2px; flex-shrink: 0; }
+  .check-row label { cursor: pointer; flex: 1; line-height: 1.5; }
+  .check-row label .meta { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .check-row label .meta code { font-size: 12px; }
+  .check-row input:checked + label > span:first-child { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--muted); text-decoration-thickness: 1px; }
+  .check-row.critical { background: var(--accent-soft); padding: 12px 14px; border-radius: 6px; border-left: 3px solid var(--accent); margin: 8px 0; }
+  .check-row.critical label > span:first-child { font-weight: 700; color: var(--accent-dark); }
+
+  /* code */
+  pre.code { background: var(--ink); color: #E2E8F0; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: 12.5px; line-height: 1.55; margin: 10px 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; position: relative; }
+  pre.code code { font-family: inherit; color: inherit; background: transparent; padding: 0; }
+  code:not(pre code) { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: #F1F5F9; color: var(--ink); padding: 2px 6px; border-radius: 3px; font-size: 0.9em; }
+  .copy-btn { position: absolute; top: 6px; right: 6px; background: rgba(255,255,255,0.08); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.15); border-radius: 4px; padding: 3px 9px; font-size: 11px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .copy-btn:hover { background: rgba(255,255,255,0.18); color: #fff; }
+  .copy-btn.copied { background: #16a34a; color: #fff; border-color: #16a34a; }
+
+  /* step cards */
+  .step {
+    background: var(--subtle-bg);
+    border-left: 3px solid var(--accent);
+    padding: 18px 22px;
+    margin: 12px 0;
+    display: grid; grid-template-columns: 56px 1fr; gap: 16px;
+    align-items: start;
+  }
+  .step .num { font-size: 36px; font-weight: 800; color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+  .step .kicker { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+  .step h4 { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
+  .step .body { font-size: 15px; line-height: 1.55; }
+  .step .body b { font-weight: 700; }
+  .step.featured { background: #FFF4ED; border-left-color: var(--accent-dark); }
+
+  /* ranked items */
+  .ranked { margin: 8px 0; }
+  .ranked-item { display: grid; grid-template-columns: 50px 1fr; gap: 16px; padding: 16px 4px; border-bottom: 1px solid var(--line); align-items: start; }
+  .ranked-item:last-child { border-bottom: none; }
+  .ranked-item .rank { font-size: 22px; font-weight: 800; color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+  .ranked-item h4 { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+  .ranked-item .desc { font-size: 14px; color: var(--muted); line-height: 1.55; }
+
+  /* form scaffold for §4 brain-file builder */
+  .scaffold { display: flex; flex-direction: column; gap: 18px; margin: 12px 0; }
+  .scaffold .field { display: flex; flex-direction: column; gap: 6px; }
+  .scaffold .field label { font-size: 12px; font-weight: 700; color: var(--ink); letter-spacing: 0.04em; text-transform: uppercase; }
+  .scaffold .field .hint { color: var(--muted); font-size: 12.5px; font-weight: 400; text-transform: none; letter-spacing: 0; margin-top: -3px; margin-bottom: 4px; line-height: 1.45; }
+  .scaffold input[type="text"], .scaffold textarea {
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 6px;
+    font-family: inherit; font-size: 14px; color: var(--ink); background: white;
+    line-height: 1.5; resize: vertical;
+  }
+  .scaffold input[type="text"]:focus, .scaffold textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .scaffold textarea { min-height: 70px; }
+  .scaffold .triplet { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .scaffold .triplet input { font-size: 13.5px; padding: 8px 10px; }
+
+  /* CTA card */
+  .cta { background: var(--ink); color: white; padding: 32px 36px; border-radius: 10px; margin-top: 24px; }
+  .cta .eyebrow { color: var(--accent); font-weight: 700; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; }
+  .cta h3 { font-size: 24px; font-weight: 800; margin: 0 0 14px; color: white; line-height: 1.25; }
+  .cta p { color: white; margin: 0 0 10px; line-height: 1.55; font-size: 15px; }
+  .cta p:last-child { color: #94A3B8; font-size: 13px; margin-top: 14px; margin-bottom: 0; }
+  .cta b { color: white; font-weight: 700; }
+
+  .commit-input { width: 100%; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 15px; font-family: inherit; color: var(--ink); background: white; margin: 8px 0 4px; }
+  .commit-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  footer.foot { text-align: center; padding: 30px 24px 0; color: var(--muted); font-size: 13px; }
+  footer.foot a { color: var(--accent); text-decoration: none; }
+
+  .saved-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--subtle-bg); color: var(--muted); padding: 4px 10px; border-radius: 12px; font-size: 12px; }
+  .saved-pill::before { content: "•"; color: #16a34a; font-size: 16px; line-height: 1; }
+
+  .progress-pill { display: inline-block; background: var(--accent-soft); color: var(--accent-dark); padding: 3px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; vertical-align: middle; margin-left: 8px; }
+  .progress-pill.done { background: #DCFCE7; color: #166534; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: white; padding: 12px 22px; border-radius: 10px; font-size: 14px; font-weight: 600; box-shadow: 0 4px 24px rgba(0,0,0,0.18); z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+  @media (max-width: 640px) {
+    .container { padding: 0 14px 40px; }
+    .cover { padding: 48px 28px 36px; }
+    .cover h1 { font-size: 40px; }
+    .cover .lede { font-size: 16px; }
+    .cover .free-pill { top: 14px; right: 14px; }
+    section.card { padding: 32px 24px; }
+    section.card h2 { font-size: 26px; }
+    .step { grid-template-columns: 40px 1fr; gap: 12px; padding: 14px 16px; }
+    .step .num { font-size: 28px; }
+    table.audit thead th.hide-mobile, table.audit tbody td.hide-mobile { display: none; }
+    table.audit { font-size: 12px; }
+    .topbar { padding: 10px 14px; }
+    .topbar .brand { font-size: 11px; }
+    .btn { padding: 6px 10px; font-size: 12px; }
+    .cta { padding: 24px 22px; }
+    .ranked-item { grid-template-columns: 36px 1fr; gap: 12px; }
+    table.criteria td.label { width: 110px; }
+    .scaffold .triplet { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    body { background: white; font-size: 11pt; }
+    .topbar, .no-print { display: none !important; }
+    .container { max-width: none; padding: 0; }
+    .cover, section.card { box-shadow: none; border-radius: 0; padding: 24px 0; margin-top: 0; page-break-after: auto; }
+    .cover { border-left: none; padding: 40px 0; }
+    .cover h1 { font-size: 36pt; }
+    section.card { border-top: 1px solid var(--line); }
+    section.card h2 { font-size: 22pt; }
+    pre.code { background: var(--subtle-bg) !important; color: var(--ink) !important; border: 1px solid var(--line); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    pre.code code { color: var(--ink) !important; }
+    .cta { background: var(--ink) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .step { page-break-inside: avoid; background: var(--subtle-bg) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar no-print">
+  <div class="brand">Plinko Solutions · Open Guide</div>
+  <div class="actions">
+    <span class="saved-pill" id="savedPill" title="Your inputs auto-save in this browser">Saved</span>
+    <button class="btn primary" onclick="generateBundlePrompt()" title="Copies an LLM prompt that produces your personalized hermes-ingest-bundle.html">Generate my bundle prompt</button>
+    <button class="btn ghost" onclick="exportData()">Export .txt</button>
+    <button class="btn ghost danger" onclick="resetAll()">Reset</button>
+    <button class="btn ghost" onclick="window.print()">Print / Save PDF</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="container">
+
+  <!-- ============== COVER ============== -->
+  <div class="cover">
+    <div class="free-pill">Free · Share Freely</div>
+    <div class="eyebrow">An Open Guide from Plinko Solutions</div>
+    <h1>The Hermes Sales Agent.<br />Set Up.</h1>
+    <p class="lede">Build your first AI drafting skill the way it should be built: brain files first, ingestion second, a real prospect last. A field guide for operators, not engineers.</p>
+    <div class="rule"></div>
+    <div class="meta">
+      Used internally by <strong>Plinko Solutions</strong> · published openly because most teams botch the brain-file split<br /><br />
+      By <strong>Jonathan McLemore</strong>
+    </div>
+  </div>
+
+  <!-- ============== WELCOME ============== -->
+  <section class="card">
+    <div class="eyebrow">Welcome</div>
+    <h2>Most teams jump to automations. The brain files are where it lives or dies.</h2>
+    <div class="divider"></div>
+
+    <p class="lead">Hermes Agent (NousResearch) is one of the cleanest open-source agent runtimes for sales drafting. It's also one of the most misunderstood. Most teams skip the brain-file phase, wire it into a workflow, watch the agent hallucinate or sound generic, and blame the model. The model isn't the problem. <b>The brain files are.</b></p>
+
+    <p>This workbook is the playbook we use internally at Plinko Solutions to spec, ingest, and validate the first sales-drafting skill on a fresh Hermes install. It works for any B2B outbound motion — MSPs, SaaS, agencies, professional services — as long as you take the brain-file phase seriously.</p>
+
+    <p>Type into the boxes. Tick the checks. Hit <em>Generate my bundle prompt</em> at the top — it copies a structured LLM prompt that produces your personalized <code>hermes-ingest-bundle.html</code> file when you paste it into Claude or ChatGPT. Everything saves to your browser. <em>Use it.</em></p>
+
+    <h3>What's inside</h3>
+    <ul class="dots">
+      <li><b>The stack you're standing inside</b> &mdash; what Hermes does and (just as important) does not do.</li>
+      <li><b>The pre-flight checklist</b> &mdash; 6 boxes to tick before your first ingestion.</li>
+      <li><b>The 4-Step Path</b> &mdash; Brain files → Ingest → Verify → E2E test. Order matters.</li>
+      <li><b>The brain-file scaffold</b> &mdash; fillable form that becomes your Souls / Agents / User markdown.</li>
+      <li><b>The prospect prep worksheet</b> &mdash; 3-5 vetted demo prospects so you don't burn the same person on retakes.</li>
+      <li><b>The live validation checklist</b> &mdash; 12 criteria you eyeball on your first run.</li>
+      <li><b>Five ways this blows up</b> &mdash; common failure modes and how to avoid them.</li>
+    </ul>
+
+    <div class="callout">&ldquo;Hermes is a drafting brain, not an autonomous sender. The day you forget that is the day you lose a customer.&rdquo;</div>
+  </section>
+
+  <!-- ============== SECTION 1: STACK CONTEXT ============== -->
+  <section class="card">
+    <div class="eyebrow">Section 01</div>
+    <h2>The stack you're standing inside</h2>
+    <div class="divider"></div>
+
+    <p>Hermes is one layer. Pretending it's the whole stack is the #1 mistake. The row highlighted in orange is yours to build today. Every other row belongs somewhere else.</p>
+
+    <table class="criteria">
+      <tr><td class="label">Lead sourcing</td><td>Pull a list. Score it. Dedupe it. Owned by your prospecting tool (Apollo, Clay, Hunter, etc.).</td></tr>
+      <tr><td class="label">State / CRM</td><td>Where engaged contacts live. Pipeline records. Owned by your CRM (HubSpot, Airtable, Pipedrive, etc.).</td></tr>
+      <tr><td class="label">Orchestration</td><td>Triggers, timers, fan-out. "Every Monday at 6am pull the list and fan out the day's touches." Owned by your workflow tool (n8n, Make, Zapier).</td></tr>
+      <tr><td class="label">24/7 agency</td><td>The reply loop. The signal watcher. The escalation router. Owned by a persistent agent runtime (OpenClaw, AutoGen, your own service).</td></tr>
+      <tr class="highlight"><td class="label">On-demand drafting</td><td><b>Research a prospect, write coordinated touches.</b> Owned by Hermes &mdash; the layer you're setting up today.</td></tr>
+      <tr><td class="label">Human review</td><td>Approve drafts. Triage replies. Catch hallucinations. Owned by your team. Don't skip this layer.</td></tr>
+      <tr><td class="label">Sending</td><td>LinkedIn touches via your LinkedIn automation. Email via your sending platform. Hermes <em>does not</em> send.</td></tr>
+    </table>
+
+    <div class="callout regular">Hermes' value is in narrowness. It drafts. That's it. Sending stays gated through your sender + a human (or, later, a separate autonomous layer with its own safety rails). Don't collapse layers.</div>
+  </section>
+
+  <!-- ============== SECTION 2: PRE-FLIGHT ============== -->
+  <section class="card">
+    <div class="eyebrow">Section 02</div>
+    <h2>Pre-flight checklist <span class="progress-pill" id="preflightPill">0 / 6</span></h2>
+    <div class="divider"></div>
+
+    <p>Six boxes. Tick each before your first ingestion. If any fail mid-build, you'll lose more time chasing the cause than you would taking 10 minutes here.</p>
+
+    <div class="check-row"><input class="cbox" type="checkbox" id="pf1" data-section="preflight"/>
+      <label for="pf1"><span><b>Hermes runtime installed</b></span><span class="meta">Hermes Agent from NousResearch. Install per their README. Verify: <code>hermes --version</code> returns a version, and <code>ls ~/.hermes/</code> exists.</span></label></div>
+    <div class="check-row"><input class="cbox" type="checkbox" id="pf2" data-section="preflight"/>
+      <label for="pf2"><span><b>A research tool wired</b></span><span class="meta">Browser Use, Playwright, Selenium — something Hermes can use to open a LinkedIn profile and a company site. Without research, your drafts are generic. Verify: the tool is configured via <code>hermes setup tools</code>.</span></label></div>
+    <div class="check-row"><input class="cbox" type="checkbox" id="pf3" data-section="preflight"/>
+      <label for="pf3"><span><b>LLM endpoint configured</b></span><span class="meta">Anthropic / OpenAI / OpenRouter / Nous &mdash; whichever model powers Hermes for you. Verify your API key is in <code>~/.hermes/.env</code>.</span></label></div>
+    <div class="check-row"><input class="cbox" type="checkbox" id="pf4" data-section="preflight"/>
+      <label for="pf4"><span><b>Your CRM table is reachable</b></span><span class="meta">The table where engaged contacts will be upserted. Confirm you have an API key and you know the field names you'll write to. (You'll reference these in §4.)</span></label></div>
+    <div class="check-row"><input class="cbox" type="checkbox" id="pf5" data-section="preflight"/>
+      <label for="pf5"><span><b>Sending layer wired separately</b></span><span class="meta">HeyReach for LinkedIn. Smartlead / Instantly for email. Anywhere outside Hermes. <b>Hermes never calls a send API.</b> Confirm this before you ingest.</span></label></div>
+    <div class="check-row"><input class="cbox" type="checkbox" id="pf6" data-section="preflight"/>
+      <label for="pf6"><span><b>ICP defined in your head</b></span><span class="meta">If you can't describe your target customer in one sentence, you're not ready. Spend an hour on ICP first &mdash; then come back to §4.</span></label></div>
+  </section>
+
+  <!-- ============== SECTION 3: 4-STEP PATH ============== -->
+  <section class="card">
+    <div class="eyebrow">Section 03</div>
+    <h2>The 4-Step Path</h2>
+    <div class="divider"></div>
+
+    <p>Order matters. Don't skip steps. Most builders blow this up by jumping to Step 3 without ever doing Step 2.</p>
+
+    <div class="step">
+      <div class="num">01</div>
+      <div>
+        <div class="kicker">Step One</div>
+        <h4>Understand the three brain files.</h4>
+        <div class="body">Hermes reads three markdown files on every session start: <b>Souls.md</b> (voice and tone), <b>Agents.md</b> (operating rules: ICP, offer, output contract, refusal conditions), <b>User.md</b> (who you are: domains, handles, non-negotiables). Each file has a different change cadence &mdash; Souls rarely changes, Agents changes when offer evolves, User changes when your business does. Keeping them split is what lets you edit one without rethinking the others. <b>This is the underrated piece. Most teams treat brain files as one blob. Don't.</b></div>
+      </div>
+    </div>
+
+    <div class="step featured">
+      <div class="num">02</div>
+      <div>
+        <div class="kicker">Step Two · the work everyone skips</div>
+        <h4>Write your three files.</h4>
+        <div class="body">This is the section everyone wants to skip. Don't. Use the scaffold in §4 below — fill in your ICP, your voice rules, your honesty constraints, your offer language. The scaffold's <em>Generate my bundle prompt</em> button hands the filled form to an LLM that writes the ingestion bundle for you. <b>The quality of your agent equals the quality of these three files. Spend the hour.</b></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">03</div>
+      <div>
+        <div class="kicker">Step Three</div>
+        <h4>Ingest the bundle.</h4>
+        <div class="body">Two paths to choose between. <b>Path A — paste</b>: open your bundle file, copy the entire HTML, paste into a fresh Hermes chat, send the ingestion prompt below. <b>Path B — scp + read</b>: copy the bundle to your VPS, tell Hermes to read the file. Path A is faster; Path B leaves an audit trail.
+<pre class="code"><code>Parse all data-section blocks in this document. Sections marked FILE
+should be written verbatim to the indicated path inside ~/.hermes/.
+Sections marked SKILL should be registered as a reusable skill.
+Sections marked RULES should be loaded as operating context.
+After ingestion, list the files written and skills registered.</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">04</div>
+      <div>
+        <div class="kicker">Step Four</div>
+        <h4>Run the end-to-end test.</h4>
+        <div class="body">Pick a real prospect from your pipeline. Invoke the skill. Your research tool will open the LinkedIn profile + company site live — <b>don't be afraid of the wait</b>, that's the agent actually doing work, not faking personalization. Use §6 to validate the output. If anything fails, surface it explicitly. <b>Don't patch over a bad draft. Fix the brain file that caused it.</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== SECTION 4: BRAIN-FILE SCAFFOLD ============== -->
+  <section class="card" id="section-scaffold">
+    <div class="eyebrow">Section 04</div>
+    <h2>Your brain-file scaffold</h2>
+    <div class="divider"></div>
+
+    <p>Fill this in. Every field shapes how your agent behaves. When you're done, hit <em>Generate my bundle prompt</em> in the top bar &mdash; it copies a complete LLM prompt to your clipboard. Paste it into Claude or ChatGPT and you'll get back a personalized <code>hermes-ingest-bundle.html</code> file ready to ingest in Step 3 above.</p>
+
+    <div class="scaffold">
+
+      <div class="field">
+        <label>Your company name</label>
+        <span class="hint">The brand. Goes in User.md and in the skill's identity statement.</span>
+        <input type="text" id="sf_company" placeholder="e.g. Plinko Solutions" />
+      </div>
+
+      <div class="field">
+        <label>Your offer · one line</label>
+        <span class="hint">What you sell, in a sentence. Used as the "Offer" block in Agents.md.</span>
+        <input type="text" id="sf_offer" placeholder="e.g. AI-augmented outbound, paid by touch volume" />
+      </div>
+
+      <div class="field">
+        <label>Your ICP · one line</label>
+        <span class="hint">Who you sell to. Used as the "ICP" block in Agents.md.</span>
+        <input type="text" id="sf_icp" placeholder="e.g. MSPs, 10-50 employees, founder-led, US + Canada" />
+      </div>
+
+      <div class="field">
+        <label>Geography</label>
+        <input type="text" id="sf_geo" placeholder="e.g. US + Canada" />
+      </div>
+
+      <div class="field">
+        <label>Personas in priority order</label>
+        <span class="hint">Whom to target inside the ICP company. Most important first.</span>
+        <div class="triplet">
+          <input type="text" id="sf_p1" placeholder="Persona 1 (e.g. Owner / Founder)" />
+          <input type="text" id="sf_p2" placeholder="Persona 2 (e.g. COO)" />
+          <input type="text" id="sf_p3" placeholder="Persona 3 (e.g. VP Sales / CRO)" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>List flavors / segments</label>
+        <span class="hint">How you segment the ICP for messaging. The agent will auto-classify each prospect into one.</span>
+        <div class="triplet">
+          <input type="text" id="sf_lf1" placeholder="Flavor A (e.g. Founder-led)" />
+          <input type="text" id="sf_lf2" placeholder="Flavor B (e.g. Ops-heavy)" />
+          <input type="text" id="sf_lf3" placeholder="Flavor C (e.g. Sales-active)" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Voice rules</label>
+        <span class="hint">Five to seven bullets. The voice you want the agent to write in. Used as Souls.md.</span>
+        <textarea id="sf_voice" placeholder="• Short sentences. No hype words.
+• Reference a real signal from the prospect's profile in the first 12 words.
+• Default CTA is low-friction (e.g. 'worth a 15-min look?'). Never 'jump on a call.'
+• Mechanism-first messaging, not outcome-first.
+• Honest about scope. Don't claim more than the product delivers.
+"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Honesty constraints (hard rules)</label>
+        <span class="hint">What the agent must NEVER claim. Used as the "Honesty constraints" block in Agents.md.</span>
+        <textarea id="sf_honesty" placeholder="• No invented case studies, logos, or numbers.
+• No claims of full autonomy or full reply automation.
+• Don't mention [adjacent business / separate brand].
+• Compliance footer (CASL / GDPR) required for prospects in [jurisdictions].
+"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Three coordinated touches</label>
+        <span class="hint">What the agent produces per prospect. Channel · max length · CTA style.</span>
+        <div class="triplet">
+          <input type="text" id="sf_t1" placeholder="Touch 1 (e.g. LinkedIn connection, &le;300 chars, no pitch)" />
+          <input type="text" id="sf_t2" placeholder="Touch 2 (e.g. LinkedIn DM on accept, &le;100 words)" />
+          <input type="text" id="sf_t3" placeholder="Touch 3 (e.g. Cold email, &le;120 words, single CTA)" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Compliance regime</label>
+        <span class="hint">If you send to CA/EU/UK, the agent must include unsubscribe + business address.</span>
+        <input type="text" id="sf_compliance" placeholder="e.g. CASL for CA prospects; CAN-SPAM for US; GDPR for EU" />
+      </div>
+
+      <div class="field">
+        <label>Sending domains (cold email)</label>
+        <span class="hint">Goes in User.md so the agent knows the inbox identity.</span>
+        <input type="text" id="sf_domains" placeholder="e.g. trycompany.com, getcompany.io" />
+      </div>
+
+      <div class="field">
+        <label>LinkedIn handle</label>
+        <input type="text" id="sf_linkedin" placeholder="e.g. linkedin.com/in/yourhandle" />
+      </div>
+
+      <div class="field">
+        <label>Tone descriptor</label>
+        <span class="hint">One phrase for the voice. The agent will calibrate around this.</span>
+        <input type="text" id="sf_tone" placeholder="e.g. direct, technical, no hype" />
+      </div>
+
+      <div class="field">
+        <label>Stack you'll openly reference</label>
+        <span class="hint">Tools your buyers will respect or recognize. Helps the agent sound like an operator.</span>
+        <input type="text" id="sf_stack" placeholder="e.g. n8n, Airtable, HeyReach, Smartlead, Hunter" />
+      </div>
+
+      <div class="field">
+        <label>CRM table to upsert into</label>
+        <span class="hint">Field name format the agent will use in the airtable_payload (or equivalent).</span>
+        <input type="text" id="sf_crm" placeholder="e.g. Airtable base 'Outbound CRM' / Contacts table, merge on Email" />
+      </div>
+
+    </div>
+
+    <div class="callout regular">
+      <b>What happens next:</b> hit <em>Generate my bundle prompt</em> in the top bar. The button copies a complete LLM prompt to your clipboard. Paste it into Claude or ChatGPT. The LLM reads your scaffold and produces a ready-to-ingest <code>hermes-ingest-bundle.html</code> file. Save that file, then run the Step 3 ingestion against it.
+    </div>
+  </section>
+
+  <!-- ============== SECTION 5: PROSPECT PREP ============== -->
+  <section class="card" id="section-prospects">
+    <div class="eyebrow">Section 05</div>
+    <h2>Prospect prep worksheet</h2>
+    <div class="divider"></div>
+
+    <p>Pick 3-5 real prospects from your pipeline before you test. Why? Because your first invocation rarely lands perfectly. Don't burn the same person on retakes. Mark the row you actually use with the <b>Used</b> checkbox &mdash; the row will turn orange.</p>
+
+    <div class="audit-tools no-print">
+      <button class="btn" onclick="addProspectRow()">+ Add prospect</button>
+      <span class="audit-meta">
+        <strong id="prospectTotalRows">0</strong> prospects ·
+        <span class="star-count"><strong id="prospectUsed">0</strong> used</span>
+      </span>
+    </div>
+
+    <table class="audit" id="prospectTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th class="hide-mobile">Role · Company</th>
+          <th class="hide-mobile">LinkedIn</th>
+          <th class="center">Country</th>
+          <th class="center">Consent</th>
+          <th class="center">Used</th>
+          <th class="center no-print"></th>
+        </tr>
+      </thead>
+      <tbody id="prospectBody"></tbody>
+    </table>
+
+    <h3 class="accent">Selection criteria</h3>
+    <ul class="dots">
+      <li><b>Real prospects from your pipeline</b> &mdash; not made-up names</li>
+      <li>Inside your stated ICP</li>
+      <li>Public LinkedIn profile with recent activity (3+ posts, last 90 days)</li>
+      <li><b>Internal consent</b> &mdash; you'd actually send a real touch if the draft was good</li>
+      <li>Mix of geographies if your compliance regime varies</li>
+    </ul>
+
+    <div class="callout regular">Don't demo against a prospect you wouldn't send a real outreach to. The whole point is honest validation.</div>
+  </section>
+
+  <!-- ============== SECTION 6: VALIDATION ============== -->
+  <section class="card" id="section-validation">
+    <div class="eyebrow">Section 06</div>
+    <h2>Live validation checklist <span class="progress-pill" id="validationPill">0 / 12</span></h2>
+    <div class="divider"></div>
+
+    <p>Twelve criteria. Tick each as you eyeball the output. The orange row is the load-bearing one for any future analytics &mdash; don't skip it.</p>
+
+    <h3>Output structure</h3>
+    <div class="check-row"><input class="cbox" type="checkbox" id="v1" data-section="validation"/><label for="v1"><span><b>All output blocks present</b></span><span class="meta">Every touch you specced in §4 came back. No missing channels.</span></label></div>
+    <div class="check-row"><input class="cbox" type="checkbox" id="v2" data-section="validation"/><label for="v2"><span><b>Blocks returned in the order you specified</b></span><span class="meta">The output contract in Agents.md is honored.</span></label></div>
+    <div class="check-row"><input class="cbox" type="checkbox" id="v3" data-section="validation"/><label for="v3"><span><b>Each block under its max length</b></span><span class="meta">Connection ≤ 300 chars, DM ≤ 100 words, email ≤ 120 words &mdash; or whatever you specced.</span></label></div>
+
+    <h3>Personalization quality</h3>
+    <div class="check-row"><input class="cbox" type="checkbox" id="v4" data-section="validation"/><label for="v4"><span><b>Each first touch references a real signal in the opening</b></span><span class="meta">Something specific from the prospect's profile or company. No "Hope you're well." No "Saw you at..."</span></label></div>
+    <div class="check-row"><input class="cbox" type="checkbox" id="v5" data-section="validation"/><label for="v5"><span><b>Single CTA per touch</b></span><span class="meta">Low-friction. Specific. Not "let's hop on a call."</span></label></div>
+    <div class="check-row"><input class="cbox" type="checkbox" id="v6" data-section="validation"/><label for="v6"><span><b>Voice matches your Souls.md rules</b></span><span class="meta">Tone, hype-word ban, sentence length &mdash; the agent obeys what you wrote.</span></label></div>
+
+    <h3>Honesty &amp; compliance</h3>
+    <div class="check-row"><input class="cbox" type="checkbox" id="v7" data-section="validation"/><label for="v7"><span><b>No invented case studies, logos, or numbers</b></span><span class="meta">If the agent fabricated something, the honesty constraints in Agents.md didn't bite. Strengthen them.</span></label></div>
+    <div class="check-row"><input class="cbox" type="checkbox" id="v8" data-section="validation"/><label for="v8"><span><b>Compliance footer present where required</b></span><span class="meta">CASL / CAN-SPAM / GDPR footer on emails where your compliance regime demands it.</span></label></div>
+    <div class="check-row"><input class="cbox" type="checkbox" id="v9" data-section="validation"/><label for="v9"><span><b>No leaked confidential info or DNC violations</b></span><span class="meta">If the agent referenced internal-only knowledge or a DNC-listed prospect, the User.md and Agents.md constraints failed. Fix.</span></label></div>
+
+    <h3>Storage round-trip</h3>
+    <div class="check-row critical"><input class="cbox" type="checkbox" id="v10" data-section="validation"/>
+      <label for="v10"><span>The CRM upsert payload uses your field names exactly</span><span class="meta">Critical. The payload's field keys must match your actual CRM column names character-for-character. If they don't, the typecast will silently drop fields. This is the most common storage bug.</span></label></div>
+    <div class="check-row"><input class="cbox" type="checkbox" id="v11" data-section="validation"/><label for="v11"><span><b>The merge key is unique &amp; correct</b></span><span class="meta">Usually Email. Verify the agent put a real (or null) email in the merge slot &mdash; not a fabricated one.</span></label></div>
+    <div class="check-row"><input class="cbox" type="checkbox" id="v12" data-section="validation"/><label for="v12"><span><b>Payload writes successfully into your CRM</b></span><span class="meta">Actually do the POST. Confirm the row appears with all expected fields populated.</span></label></div>
+  </section>
+
+  <!-- ============== SECTION 7: MISTAKES ============== -->
+  <section class="card" id="section-mistakes">
+    <div class="eyebrow">Section 07</div>
+    <h2>Five ways this blows up</h2>
+    <div class="divider"></div>
+
+    <p>The failure modes show up before you realize they're failure modes. Watch for them.</p>
+
+    <div class="ranked">
+      <div class="ranked-item"><div class="rank">01</div><div><h4>Building a 4th skill before the 1st works</h4><div class="desc">You finish the first skill, draft a few touches, and immediately start dreaming about reply triage, signal-triggered outreach, and meeting summarization. <b>Stop.</b> Run the first skill against 50 real prospects, validate the output, ship it, measure it. Then build the next one.</div></div></div>
+
+      <div class="ranked-item"><div class="rank">02</div><div><h4>Letting Hermes send autonomously</h4><div class="desc">A junior dev wires Hermes to call your sending API directly. Now a bad draft goes live before a human sees it. One bad send to the wrong CMO can cost you a deal. <b>Keep sending in a separate layer. Always.</b></div></div></div>
+
+      <div class="ranked-item"><div class="rank">03</div><div><h4>Mixing motions inside one Hermes</h4><div class="desc">You run two parallel outbound motions — different products, different ICPs. One Hermes can't hold both. The brain files conflict, the drafts blur, the personas bleed. <b>One Hermes per motion. Different brain files. Different ingestion bundles.</b></div></div></div>
+
+      <div class="ranked-item"><div class="rank">04</div><div><h4>Skipping the brain-file write phase</h4><div class="desc">You install Hermes, paste a generic prompt, get generic output, and conclude "AI sales is hype." It's not. Your brain files are. <b>The hour spent on §4 is the entire game.</b></div></div></div>
+
+      <div class="ranked-item"><div class="rank">05</div><div><h4>Wrapping it in chrome before validating quality</h4><div class="desc">You build a Telegram bot, a webhook, a dashboard, a Notion integration &mdash; before you've validated that the drafts are good. Now you have polished infrastructure piping bad drafts everywhere. <b>Validate output quality on 5 real prospects before adding one piece of integration plumbing.</b></div></div></div>
+    </div>
+
+    <div class="callout">&ldquo;AI won't save a poorly-defined motion. But it'll make a well-defined motion run twice as fast at half the labor.&rdquo;</div>
+  </section>
+
+  <!-- ============== SECTION 8: CLOSING ============== -->
+  <section class="card">
+    <div class="eyebrow">Section 08</div>
+    <h2>You're not behind. Yet.</h2>
+    <div class="divider"></div>
+
+    <p>Most teams haven't operationalized AI past a ChatGPT subscription. They've got tools nobody uses, prompts nobody saved, and no SOPs. Building one well-defined Hermes drafting skill — start to finish, brain files first, validated on 5 real prospects — puts you ahead of 90% of your competitors. <b>Most of them are still scrolling Twitter pretending to pay attention.</b></p>
+
+    <div class="callout">You're not behind because you didn't build an agent last year. You're only behind if you keep delaying the first real one.</div>
+
+    <h3>This week's commitment</h3>
+    <div class="check-row"><input class="cbox" type="checkbox" id="cm1" data-section="commit"/><label for="cm1"><span>I will tick every pre-flight box (§2) before starting the build.</span></label></div>
+    <div class="check-row"><input class="cbox" type="checkbox" id="cm2" data-section="commit"/><label for="cm2"><span>I will spend the full hour on the brain-file scaffold (§4) &mdash; not 15 minutes.</span></label></div>
+    <div class="check-row"><input class="cbox" type="checkbox" id="cm3" data-section="commit"/><label for="cm3"><span>I will validate output on <b>5 real prospects</b> before adding any integration plumbing.</span></label></div>
+    <div class="check-row"><input class="cbox" type="checkbox" id="cm4" data-section="commit"/><label for="cm4"><span>I will keep Hermes' role narrow &mdash; drafting only, no sending.</span></label></div>
+
+    <h3 style="margin-top: 22px;">My one ICP</h3>
+    <input class="commit-input" type="text" id="myOneICP" placeholder="The single ICP I'm building this first agent for..." />
+
+    <div class="cta">
+      <div class="eyebrow">If you want help</div>
+      <h3>Plinko Solutions ships sales agents for clients.</h3>
+      <p><b>The DIY path</b> &mdash; use this workbook. Free, share freely. We open-source the playbook because more well-defined agents in the world is good for everyone.</p>
+      <p><b>The Done-For-You path</b> &mdash; Plinko specs your brain files, ingests your bundle, validates on your real prospects, and hands you a working drafting skill in a week. Plus the signal layer that decides <em>when</em> the agent drafts. Plus the proof-loop reporting that justifies the spend.</p>
+      <p>Either way: ship the first agent. The compound returns are real.</p>
+      <p>plinkosolutions.com</p>
+    </div>
+  </section>
+
+  <footer class="foot no-print">
+    <strong>Plinko Solutions</strong> · Open guide · Share freely · <a href="https://plinkosolutions.com" target="_blank" rel="noopener">plinkosolutions.com</a><br />
+    © 2026 Jonathan McLemore. This workbook may be redistributed unmodified with attribution.
+  </footer>
+
+</div>
+
+<script>
+  /* ===========================================================
+     The Hermes Sales Agent Setup — interactive logic
+     - localStorage persists everything
+     - §4 scaffold + 'Generate my bundle prompt' is the centerpiece
+     - Audit-style prospect prep + validation checklist
+     =========================================================== */
+
+  const STORAGE_KEY = "hermesAgentSetup.v1";
+  const DEFAULT_PROSPECTS = 3;
+
+  const SCAFFOLD_FIELDS = [
+    "sf_company", "sf_offer", "sf_icp", "sf_geo",
+    "sf_p1", "sf_p2", "sf_p3",
+    "sf_lf1", "sf_lf2", "sf_lf3",
+    "sf_voice", "sf_honesty",
+    "sf_t1", "sf_t2", "sf_t3",
+    "sf_compliance", "sf_domains", "sf_linkedin", "sf_tone", "sf_stack", "sf_crm"
+  ];
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return {
+      prospects: Array.from({ length: DEFAULT_PROSPECTS }, () => ({ name: "", role: "", linkedin: "", country: "US", consent: "Pending", used: false })),
+      checks: {},
+      myOneICP: "",
+      scaffold: {}
+    };
+  }
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      flashSaved();
+    } catch (e) {}
+  }
+
+  let savedTimer = null;
+  function flashSaved() {
+    const pill = document.getElementById("savedPill");
+    if (!pill) return;
+    pill.textContent = "Saving…";
+    clearTimeout(savedTimer);
+    savedTimer = setTimeout(() => { pill.textContent = "Saved"; }, 350);
+  }
+
+  function toast(msg, ms) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), ms || 2200);
+  }
+
+  /* ---------- Prospect prep ---------- */
+
+  function renderProspects() {
+    const body = document.getElementById("prospectBody");
+    body.innerHTML = "";
+    state.prospects.forEach((row, i) => {
+      const tr = document.createElement("tr");
+      if (row.used) tr.classList.add("used");
+      tr.innerHTML = `
+        <td class="idx">${i + 1}</td>
+        <td><input type="text" data-i="${i}" data-k="name" value="${escapeAttr(row.name)}" placeholder="Jane Doe" /></td>
+        <td class="hide-mobile"><input type="text" data-i="${i}" data-k="role" value="${escapeAttr(row.role)}" placeholder="COO at Acme MSP" /></td>
+        <td class="hide-mobile"><input type="text" data-i="${i}" data-k="linkedin" value="${escapeAttr(row.linkedin)}" placeholder="linkedin.com/in/..." /></td>
+        <td class="center">
+          <select data-i="${i}" data-k="country">
+            <option value="US" ${row.country === "US" ? "selected" : ""}>US</option>
+            <option value="CA" ${row.country === "CA" ? "selected" : ""}>CA</option>
+            <option value="UK" ${row.country === "UK" ? "selected" : ""}>UK</option>
+            <option value="EU" ${row.country === "EU" ? "selected" : ""}>EU</option>
+            <option value="other" ${row.country === "other" ? "selected" : ""}>other</option>
+          </select>
+        </td>
+        <td class="center">
+          <select data-i="${i}" data-k="consent">
+            <option value="Yes" ${row.consent === "Yes" ? "selected" : ""}>Yes</option>
+            <option value="Pending" ${row.consent === "Pending" ? "selected" : ""}>Pending</option>
+            <option value="No" ${row.consent === "No" ? "selected" : ""}>No</option>
+          </select>
+        </td>
+        <td class="center"><input class="cbox" type="checkbox" data-i="${i}" data-k="used" ${row.used ? "checked" : ""}/></td>
+        <td class="action no-print"><button class="row-remove" title="Remove" data-remove="${i}">×</button></td>
+      `;
+      body.appendChild(tr);
+    });
+    body.querySelectorAll('input[type="text"], select').forEach(inp => {
+      inp.addEventListener("input", e => {
+        state.prospects[+e.target.dataset.i][e.target.dataset.k] = e.target.value;
+        persist();
+        updateProspectMeta();
+      });
+    });
+    body.querySelectorAll('input[type="checkbox"][data-i]').forEach(inp => {
+      inp.addEventListener("change", e => {
+        state.prospects[+e.target.dataset.i].used = e.target.checked;
+        persist();
+        renderProspects();
+      });
+    });
+    body.querySelectorAll("[data-remove]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        const i = +e.target.dataset.remove;
+        state.prospects.splice(i, 1);
+        if (state.prospects.length === 0) state.prospects.push({ name: "", role: "", linkedin: "", country: "US", consent: "Pending", used: false });
+        persist();
+        renderProspects();
+      });
+    });
+    updateProspectMeta();
+  }
+
+  function addProspectRow() {
+    state.prospects.push({ name: "", role: "", linkedin: "", country: "US", consent: "Pending", used: false });
+    persist();
+    renderProspects();
+  }
+
+  function updateProspectMeta() {
+    document.getElementById("prospectTotalRows").textContent = state.prospects.length;
+    document.getElementById("prospectUsed").textContent = state.prospects.filter(r => r.used).length;
+  }
+
+  function escapeAttr(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  /* ---------- Checklists ---------- */
+
+  function bindChecks() {
+    document.querySelectorAll('input.cbox[type="checkbox"][data-section]').forEach(cb => {
+      if (state.checks[cb.id]) cb.checked = true;
+      cb.addEventListener("change", () => {
+        state.checks[cb.id] = cb.checked;
+        persist();
+        updateProgressPills();
+      });
+    });
+    updateProgressPills();
+  }
+
+  function updateProgressPills() {
+    const sections = {
+      preflight: { ids: ["pf1","pf2","pf3","pf4","pf5","pf6"], pill: "preflightPill" },
+      validation: { ids: ["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10","v11","v12"], pill: "validationPill" },
+    };
+    Object.values(sections).forEach(sec => {
+      const done = sec.ids.filter(id => state.checks[id]).length;
+      const total = sec.ids.length;
+      const pill = document.getElementById(sec.pill);
+      if (pill) {
+        pill.textContent = `${done} / ${total}`;
+        pill.classList.toggle("done", done === total);
+      }
+    });
+  }
+
+  /* ---------- Scaffold (§4) ---------- */
+
+  function bindScaffold() {
+    SCAFFOLD_FIELDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.value = state.scaffold[id] || "";
+      el.addEventListener("input", () => {
+        state.scaffold[id] = el.value;
+        persist();
+      });
+    });
+  }
+
+  function bindOneICP() {
+    const el = document.getElementById("myOneICP");
+    el.value = state.myOneICP || "";
+    el.addEventListener("input", () => {
+      state.myOneICP = el.value;
+      persist();
+    });
+  }
+
+  /* ---------- Copy buttons ---------- */
+
+  function attachCopyButtons() {
+    document.querySelectorAll("pre.code").forEach(pre => {
+      if (pre.querySelector(".copy-btn")) return;
+      const btn = document.createElement("button");
+      btn.className = "copy-btn";
+      btn.textContent = "Copy";
+      btn.onclick = () => {
+        const txt = pre.querySelector("code")?.innerText || pre.innerText;
+        navigator.clipboard.writeText(txt).then(() => {
+          btn.textContent = "Copied";
+          btn.classList.add("copied");
+          setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1400);
+        });
+      };
+      pre.appendChild(btn);
+    });
+  }
+
+  /* ---------- THE BIG ONE: Generate my bundle prompt ---------- */
+
+  function generateBundlePrompt() {
+    const s = state.scaffold;
+    const get = k => (s[k] || "").trim() || "[NOT FILLED]";
+
+    const lines = [];
+    lines.push("# Prompt for an LLM to generate your personalized Hermes ingestion bundle");
+    lines.push("# Paste this entire message into Claude / ChatGPT. The LLM will return an HTML file.");
+    lines.push("# Save the returned file as `hermes-ingest-bundle.html` and ingest it per Step 3 of the workbook.");
+    lines.push("");
+    lines.push("---");
+    lines.push("");
+    lines.push("You are an expert in setting up Hermes Agent (NousResearch) for B2B sales drafting.");
+    lines.push("Generate a complete, self-contained HTML file named `hermes-ingest-bundle.html` that, when pasted into a fresh Hermes chat session, configures Hermes as my sales drafting agent.");
+    lines.push("");
+    lines.push("The HTML file must contain:");
+    lines.push("  1. A `<head>` with a `<meta name='hermes-action'>` instructing Hermes to parse data-section blocks: FILE → write to ~/.hermes/, SKILL → register, RULES → load.");
+    lines.push("  2. Three FILE sections — `Souls.md`, `Agents.md`, `User.md` — written verbatim from my inputs below.");
+    lines.push("  3. One SKILL section registering my first drafting skill (signature, inputs, outputs, procedure).");
+    lines.push("  4. RULES sections: `storage_schema`, `stack_boundaries`, `compliance`, `tooling`, `acceptance`.");
+    lines.push("  5. A green ingestion confirmation callout at the bottom listing the files written, skills registered, and rules loaded.");
+    lines.push("");
+    lines.push("Use clean inline CSS. Use `<pre>` blocks for verbatim FILE content. Use `<section class='section' data-section='...' data-path='...'>` markers exactly so Hermes can parse the document.");
+    lines.push("");
+    lines.push("My inputs:");
+    lines.push("");
+    lines.push("COMPANY: " + get("sf_company"));
+    lines.push("OFFER (one line): " + get("sf_offer"));
+    lines.push("ICP (one line): " + get("sf_icp"));
+    lines.push("GEOGRAPHY: " + get("sf_geo"));
+    lines.push("");
+    lines.push("PERSONAS (priority order):");
+    lines.push("  1. " + get("sf_p1"));
+    lines.push("  2. " + get("sf_p2"));
+    lines.push("  3. " + get("sf_p3"));
+    lines.push("");
+    lines.push("LIST FLAVORS / SEGMENTS:");
+    lines.push("  A. " + get("sf_lf1"));
+    lines.push("  B. " + get("sf_lf2"));
+    lines.push("  C. " + get("sf_lf3"));
+    lines.push("");
+    lines.push("VOICE RULES (for Souls.md):");
+    lines.push(get("sf_voice"));
+    lines.push("");
+    lines.push("HONESTY CONSTRAINTS (hard rules, for Agents.md):");
+    lines.push(get("sf_honesty"));
+    lines.push("");
+    lines.push("THREE COORDINATED TOUCHES (for the skill output contract):");
+    lines.push("  Touch 1: " + get("sf_t1"));
+    lines.push("  Touch 2: " + get("sf_t2"));
+    lines.push("  Touch 3: " + get("sf_t3"));
+    lines.push("");
+    lines.push("COMPLIANCE REGIME: " + get("sf_compliance"));
+    lines.push("SENDING DOMAINS: " + get("sf_domains"));
+    lines.push("LINKEDIN HANDLE: " + get("sf_linkedin"));
+    lines.push("TONE: " + get("sf_tone"));
+    lines.push("STACK TO REFERENCE OPENLY: " + get("sf_stack"));
+    lines.push("CRM TABLE (storage_schema RULES block): " + get("sf_crm"));
+    lines.push("");
+    lines.push("Output requirements:");
+    lines.push("  - The bundle's Agents.md MUST include a workflow section that says: research the prospect with the configured research tool, extract 3-5 hooks, rank by signal strength, refuse to draft if none found.");
+    lines.push("  - The bundle's Agents.md output contract MUST specify that the skill returns exactly the three touches above + a rationale block + a storage upsert payload, in that order.");
+    lines.push("  - The skill name should be a single snake_case identifier derived from my company name and the offer (e.g. 'companyname_outreach').");
+    lines.push("  - stack_boundaries RULES MUST include: Hermes does NOT source leads, does NOT call sending APIs, does NOT run 24/7. v1 is drafting only.");
+    lines.push("  - acceptance RULES MUST list the validation criteria from Section 06 of the workbook.");
+    lines.push("");
+    lines.push("Return ONLY the HTML file. No prose explanation. No code fences around the HTML. Just the HTML, ready to save as `hermes-ingest-bundle.html` and ingest.");
+    lines.push("");
+    lines.push("---");
+    lines.push("");
+    lines.push("# After ingestion, run a real test prospect through the new skill. Validate against Section 06 of the workbook.");
+    lines.push("# Source guide: Plinko Solutions — The Hermes Sales Agent Setup Workbook");
+
+    const text = lines.join("\n");
+    navigator.clipboard.writeText(text).then(() => {
+      toast("Prompt copied. Paste into Claude or ChatGPT and save the returned HTML as hermes-ingest-bundle.html.", 4200);
+    }).catch(() => {
+      // fallback: download
+      const blob = new Blob([text], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "hermes-bundle-prompt.txt";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast("Prompt downloaded as hermes-bundle-prompt.txt", 3500);
+    });
+  }
+
+  /* ---------- Export workbook state ---------- */
+
+  function exportData() {
+    const lines = [];
+    lines.push("# Hermes Sales Agent Setup — workbook state");
+    lines.push("# Source: Plinko Solutions Open Guide");
+    lines.push("# Generated: " + new Date().toLocaleString());
+    lines.push("");
+
+    const pfDone = ["pf1","pf2","pf3","pf4","pf5","pf6"].filter(k => state.checks[k]).length;
+    const vDone = ["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10","v11","v12"].filter(k => state.checks[k]).length;
+    const cmDone = ["cm1","cm2","cm3","cm4"].filter(k => state.checks[k]).length;
+    const scaffoldFilled = SCAFFOLD_FIELDS.filter(k => (state.scaffold[k] || "").trim()).length;
+
+    lines.push("## Progress summary");
+    lines.push("  Pre-flight: " + pfDone + " / 6");
+    lines.push("  Brain-file scaffold: " + scaffoldFilled + " / " + SCAFFOLD_FIELDS.length + " fields filled");
+    lines.push("  Prospects prepped: " + state.prospects.filter(r => r.name).length + " · used on test: " + state.prospects.filter(r => r.used).length);
+    lines.push("  Validation: " + vDone + " / 12");
+    lines.push("  This week's commitments: " + cmDone + " / 4");
+    lines.push("");
+
+    lines.push("## §4 Brain-file scaffold inputs");
+    SCAFFOLD_FIELDS.forEach(k => {
+      lines.push(k.replace(/^sf_/, "").toUpperCase() + ": " + (state.scaffold[k] || "(blank)"));
+    });
+    lines.push("");
+
+    lines.push("## §5 Prospect prep");
+    state.prospects.forEach((r, i) => {
+      const tag = r.used ? "★ USED" : "      ";
+      lines.push(`${tag} ${i + 1}. ${r.name || "(blank)"} | ${r.role || "(no role)"} | ${r.linkedin || "(no linkedin)"} | ${r.country} | consent: ${r.consent}`);
+    });
+    lines.push("");
+
+    lines.push("## My one ICP");
+    lines.push(state.myOneICP || "(not set)");
+    lines.push("");
+
+    lines.push("---");
+    lines.push("plinkosolutions.com · share freely");
+
+    const blob = new Blob([lines.join("\n")], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "hermes-setup-workbook-" + new Date().toISOString().slice(0, 10) + ".txt";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  /* ---------- Reset ---------- */
+
+  function resetAll() {
+    if (!confirm("Clear everything you've filled in? This can't be undone.")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state = loadState();
+    renderProspects();
+    document.querySelectorAll('input.cbox[type="checkbox"][data-section]').forEach(cb => cb.checked = false);
+    SCAFFOLD_FIELDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    document.getElementById("myOneICP").value = "";
+    updateProgressPills();
+    flashSaved();
+  }
+
+  /* ---------- init ---------- */
+  document.addEventListener("DOMContentLoaded", () => {
+    renderProspects();
+    bindChecks();
+    bindScaffold();
+    bindOneICP();
+    attachCopyButtons();
+  });
+</script>
+
+</body>
+</html>
